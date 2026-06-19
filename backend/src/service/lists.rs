@@ -1,8 +1,8 @@
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::domain::ordering::{midpoint, needs_rebalance, rebalanced_positions, GAP};
 use crate::domain::List;
+use crate::domain::ordering::{GAP, midpoint, needs_rebalance, rebalanced_positions};
 use crate::dto::{CreateListRequest, ListResponse, MoveRequest, UpdateListRequest};
 use crate::error::{AppError, AppResult};
 use crate::repository::lists::CreateList;
@@ -17,7 +17,8 @@ pub async fn create(
     board_id: Uuid,
     req: CreateListRequest,
 ) -> AppResult<ListResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let board = boards::find_by_id(&state.pg, board_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -39,7 +40,13 @@ pub async fn create(
     let resp = list_into_response(list);
     outbox::insert(
         &mut *tx,
-        event(board.organization_id, "list", resp.id, "list.created", &resp),
+        event(
+            board.organization_id,
+            "list",
+            resp.id,
+            "list.created",
+            &resp,
+        ),
     )
     .await?;
     tx.commit().await?;
@@ -52,7 +59,8 @@ pub async fn update(
     list_id: Uuid,
     req: UpdateListRequest,
 ) -> AppResult<ListResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let list = lists::find_by_id(&state.pg, list_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -157,16 +165,15 @@ fn position_bounds(
                 .iter()
                 .position(|l| l.id == aid)
                 .ok_or_else(|| AppError::BadRequest("after_id 不在目标看板中".into()))?;
-            Ok((Some(lists[idx].position), lists.get(idx + 1).map(|l| l.position)))
+            Ok((
+                Some(lists[idx].position),
+                lists.get(idx + 1).map(|l| l.position),
+            ))
         }
     }
 }
 
-fn compute_order(
-    lists: &[List],
-    moving_id: Uuid,
-    after_id: Option<Uuid>,
-) -> AppResult<Vec<Uuid>> {
+fn compute_order(lists: &[List], moving_id: Uuid, after_id: Option<Uuid>) -> AppResult<Vec<Uuid>> {
     let mut ids: Vec<Uuid> = lists.iter().map(|l| l.id).collect();
     let idx = match after_id {
         None => 0,

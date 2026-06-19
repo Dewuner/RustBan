@@ -9,7 +9,8 @@ use crate::repository::users;
 use crate::state::AppState;
 
 pub async fn register(state: &AppState, req: RegisterRequest) -> AppResult<AuthResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
 
     if users::find_by_email(&state.pg, &req.email).await?.is_some() {
         return Err(AppError::Conflict("该邮箱已被注册".into()));
@@ -31,7 +32,8 @@ pub async fn register(state: &AppState, req: RegisterRequest) -> AppResult<AuthR
 }
 
 pub async fn login(state: &AppState, req: LoginRequest) -> AppResult<AuthResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
 
     let user = users::find_by_email(&state.pg, &req.email)
         .await?
@@ -68,8 +70,8 @@ pub async fn refresh(state: &AppState, req: RefreshRequest) -> AppResult<AuthRes
 }
 
 pub async fn logout(state: &AppState, refresh_token: &str) -> AppResult<()> {
-    let claims = jwt::verify(refresh_token, &state.config.jwt_secret)
-        .map_err(|_| AppError::Unauthorized)?;
+    let claims =
+        jwt::verify(refresh_token, &state.config.jwt_secret).map_err(|_| AppError::Unauthorized)?;
     if claims.typ != jwt::TYPE_REFRESH {
         return Err(AppError::Unauthorized);
     }
@@ -80,7 +82,12 @@ pub async fn logout(state: &AppState, refresh_token: &str) -> AppResult<()> {
 /// 签发 access + refresh token 对，并将 refresh 写入 Redis 白名单。
 async fn issue_tokens(state: &AppState, user: User) -> AppResult<AuthResponse> {
     let cfg = &state.config;
-    let access = jwt::sign(user.id, jwt::TYPE_ACCESS, &cfg.jwt_secret, cfg.jwt_access_ttl_seconds)?;
+    let access = jwt::sign(
+        user.id,
+        jwt::TYPE_ACCESS,
+        &cfg.jwt_secret,
+        cfg.jwt_access_ttl_seconds,
+    )?;
     let refresh_token = jwt::sign(
         user.id,
         jwt::TYPE_REFRESH,

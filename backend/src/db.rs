@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 
 /// 创建 PostgreSQL 连接池。
 pub async fn connect_postgres(database_url: &str) -> anyhow::Result<PgPool> {

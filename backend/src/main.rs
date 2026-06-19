@@ -14,7 +14,7 @@ mod state;
 
 use std::sync::Arc;
 
-use axum::{response::IntoResponse, routing::get, Json, Router};
+use axum::{Json, Router, response::IntoResponse, routing::get};
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
 use crate::realtime::hub::RealtimeHub;

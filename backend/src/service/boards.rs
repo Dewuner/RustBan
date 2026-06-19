@@ -24,7 +24,8 @@ pub async fn create(
     organization_id: Uuid,
     req: CreateBoardRequest,
 ) -> AppResult<BoardResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     require_member(&state.pg, organization_id, user_id).await?;
 
     let mut tx = state.pg.begin().await?;
@@ -114,7 +115,8 @@ pub async fn update(
     board_id: Uuid,
     req: UpdateBoardRequest,
 ) -> AppResult<BoardResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let board = boards::find_by_id(&state.pg, board_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -133,7 +135,13 @@ pub async fn update(
     let resp = BoardResponse::from(updated);
     outbox::insert(
         &mut *tx,
-        event(board.organization_id, "board", resp.id, "board.updated", &resp),
+        event(
+            board.organization_id,
+            "board",
+            resp.id,
+            "board.updated",
+            &resp,
+        ),
     )
     .await?;
     tx.commit().await?;

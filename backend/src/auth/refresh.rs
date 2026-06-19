@@ -21,22 +21,14 @@ pub async fn store(
 }
 
 /// 判断 refresh token 是否仍在白名单中（未被吊销且未过期）。
-pub async fn exists(
-    redis: &ConnectionManager,
-    user_id: &str,
-    jti: &str,
-) -> anyhow::Result<bool> {
+pub async fn exists(redis: &ConnectionManager, user_id: &str, jti: &str) -> anyhow::Result<bool> {
     let mut conn = redis.clone();
     let n: bool = conn.exists(key(user_id, jti)).await?;
     Ok(n)
 }
 
 /// 吊销一个 refresh token（从白名单删除）。
-pub async fn revoke(
-    redis: &ConnectionManager,
-    user_id: &str,
-    jti: &str,
-) -> anyhow::Result<()> {
+pub async fn revoke(redis: &ConnectionManager, user_id: &str, jti: &str) -> anyhow::Result<()> {
     let mut conn = redis.clone();
     conn.del::<_, ()>(key(user_id, jti)).await?;
     Ok(())

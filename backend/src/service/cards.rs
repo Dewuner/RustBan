@@ -1,8 +1,8 @@
 use uuid::Uuid;
 use validator::Validate;
 
-use crate::domain::ordering::{midpoint, needs_rebalance, rebalanced_positions, GAP};
 use crate::domain::Card;
+use crate::domain::ordering::{GAP, midpoint, needs_rebalance, rebalanced_positions};
 use crate::dto::{CardResponse, CreateCardRequest, MoveRequest, UpdateCardRequest};
 use crate::error::{AppError, AppResult};
 use crate::repository::cards::CreateCard;
@@ -17,7 +17,8 @@ pub async fn create(
     list_id: Uuid,
     req: CreateCardRequest,
 ) -> AppResult<CardResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let list = lists::find_by_id(&state.pg, list_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -55,7 +56,8 @@ pub async fn update(
     card_id: Uuid,
     req: UpdateCardRequest,
 ) -> AppResult<CardResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let card = cards::find_by_id(&state.pg, card_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -166,7 +168,10 @@ pub async fn move_card(
     Ok(resp)
 }
 
-fn position_bounds(cards: &[Card], after_id: Option<Uuid>) -> AppResult<(Option<f64>, Option<f64>)> {
+fn position_bounds(
+    cards: &[Card],
+    after_id: Option<Uuid>,
+) -> AppResult<(Option<f64>, Option<f64>)> {
     match after_id {
         None => Ok((None, cards.first().map(|c| c.position))),
         Some(aid) => {
@@ -174,7 +179,10 @@ fn position_bounds(cards: &[Card], after_id: Option<Uuid>) -> AppResult<(Option<
                 .iter()
                 .position(|c| c.id == aid)
                 .ok_or_else(|| AppError::BadRequest("after_id 不在目标列中".into()))?;
-            Ok((Some(cards[idx].position), cards.get(idx + 1).map(|c| c.position)))
+            Ok((
+                Some(cards[idx].position),
+                cards.get(idx + 1).map(|c| c.position),
+            ))
         }
     }
 }

@@ -21,7 +21,9 @@ async fn get_board(
     auth: AuthUser,
     Path(id): Path<Uuid>,
 ) -> AppResult<Json<BoardDetailResponse>> {
-    Ok(Json(service::boards::get_detail(&state, auth.user_id, id).await?))
+    Ok(Json(
+        service::boards::get_detail(&state, auth.user_id, id).await?,
+    ))
 }
 
 async fn update_board(
@@ -30,7 +32,9 @@ async fn update_board(
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateBoardRequest>,
 ) -> AppResult<Json<BoardResponse>> {
-    Ok(Json(service::boards::update(&state, auth.user_id, id, req).await?))
+    Ok(Json(
+        service::boards::update(&state, auth.user_id, id, req).await?,
+    ))
 }
 
 async fn delete_board(

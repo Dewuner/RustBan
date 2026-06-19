@@ -16,11 +16,7 @@ use crate::error::{AppError, AppResult};
 use crate::repository::{organization_members, outbox};
 
 /// 校验用户是否为指定组织的成员，否则返回 Forbidden。
-pub async fn require_member(
-    pool: &PgPool,
-    organization_id: Uuid,
-    user_id: Uuid,
-) -> AppResult<()> {
+pub async fn require_member(pool: &PgPool, organization_id: Uuid, user_id: Uuid) -> AppResult<()> {
     let member = organization_members::find_by_org_and_user(pool, organization_id, user_id).await?;
     if member.is_none() {
         return Err(AppError::Forbidden);

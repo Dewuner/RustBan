@@ -15,7 +15,8 @@ pub async fn create(
     organization_id: Uuid,
     req: CreateLabelRequest,
 ) -> AppResult<LabelResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     require_member(&state.pg, organization_id, user_id).await?;
 
     let mut tx = state.pg.begin().await?;
@@ -61,7 +62,8 @@ pub async fn update(
     label_id: Uuid,
     req: UpdateLabelRequest,
 ) -> AppResult<LabelResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let label = labels::find_by_id(&state.pg, label_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -79,7 +81,13 @@ pub async fn update(
     let resp = LabelResponse::from(updated);
     outbox::insert(
         &mut *tx,
-        event(label.organization_id, "label", resp.id, "label.updated", &resp),
+        event(
+            label.organization_id,
+            "label",
+            resp.id,
+            "label.updated",
+            &resp,
+        ),
     )
     .await?;
     tx.commit().await?;

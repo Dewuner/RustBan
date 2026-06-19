@@ -21,7 +21,8 @@ pub async fn create(
     owner_id: Uuid,
     req: CreateOrganizationRequest,
 ) -> AppResult<OrganizationResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
 
     let mut tx = state.pg.begin().await?;
 
@@ -56,7 +57,13 @@ pub async fn create(
     let resp = OrganizationResponse::from(org);
     outbox::insert(
         &mut *tx,
-        event(resp.id, "organization", resp.id, "organization.created", &resp),
+        event(
+            resp.id,
+            "organization",
+            resp.id,
+            "organization.created",
+            &resp,
+        ),
     )
     .await?;
     tx.commit().await?;

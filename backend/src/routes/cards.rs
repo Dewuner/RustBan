@@ -17,14 +17,23 @@ pub fn router() -> Router<AppState> {
         .route("/lists/{list_id}/cards", post(create_card))
         .route("/cards/{id}", patch(update_card).delete(delete_card))
         .route("/cards/{id}/move", post(move_card))
-        .route("/cards/{card_id}/labels", post(attach_label).get(list_card_labels))
+        .route(
+            "/cards/{card_id}/labels",
+            post(attach_label).get(list_card_labels),
+        )
         .route("/cards/{card_id}/labels/{label_id}", delete(detach_label))
-        .route("/cards/{card_id}/assignees", post(assign_user).get(list_assignees))
+        .route(
+            "/cards/{card_id}/assignees",
+            post(assign_user).get(list_assignees),
+        )
         .route(
             "/cards/{card_id}/assignees/{user_id}",
             delete(unassign_user),
         )
-        .route("/cards/{card_id}/comments", post(create_comment).get(list_comments))
+        .route(
+            "/cards/{card_id}/comments",
+            post(create_comment).get(list_comments),
+        )
 }
 
 async fn create_card(
@@ -33,7 +42,9 @@ async fn create_card(
     Path(list_id): Path<Uuid>,
     Json(req): Json<CreateCardRequest>,
 ) -> AppResult<Json<CardResponse>> {
-    Ok(Json(service::cards::create(&state, auth.user_id, list_id, req).await?))
+    Ok(Json(
+        service::cards::create(&state, auth.user_id, list_id, req).await?,
+    ))
 }
 
 async fn update_card(
@@ -42,7 +53,9 @@ async fn update_card(
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateCardRequest>,
 ) -> AppResult<Json<CardResponse>> {
-    Ok(Json(service::cards::update(&state, auth.user_id, id, req).await?))
+    Ok(Json(
+        service::cards::update(&state, auth.user_id, id, req).await?,
+    ))
 }
 
 async fn delete_card(
@@ -60,7 +73,9 @@ async fn move_card(
     Path(id): Path<Uuid>,
     Json(req): Json<MoveRequest>,
 ) -> AppResult<Json<CardResponse>> {
-    Ok(Json(service::cards::move_card(&state, auth.user_id, id, req).await?))
+    Ok(Json(
+        service::cards::move_card(&state, auth.user_id, id, req).await?,
+    ))
 }
 
 // ----- 卡片标签 -----
@@ -80,7 +95,9 @@ async fn list_card_labels(
     auth: AuthUser,
     Path(card_id): Path<Uuid>,
 ) -> AppResult<Json<Vec<LabelResponse>>> {
-    Ok(Json(service::card_labels::list_for_card(&state, auth.user_id, card_id).await?))
+    Ok(Json(
+        service::card_labels::list_for_card(&state, auth.user_id, card_id).await?,
+    ))
 }
 
 async fn detach_label(
@@ -131,7 +148,9 @@ async fn create_comment(
     Path(card_id): Path<Uuid>,
     Json(req): Json<CreateCommentRequest>,
 ) -> AppResult<Json<CommentResponse>> {
-    Ok(Json(service::card_comments::create(&state, auth.user_id, card_id, req).await?))
+    Ok(Json(
+        service::card_comments::create(&state, auth.user_id, card_id, req).await?,
+    ))
 }
 
 async fn list_comments(
@@ -139,5 +158,7 @@ async fn list_comments(
     auth: AuthUser,
     Path(card_id): Path<Uuid>,
 ) -> AppResult<Json<Vec<CommentResponse>>> {
-    Ok(Json(service::card_comments::list_by_card(&state, auth.user_id, card_id).await?))
+    Ok(Json(
+        service::card_comments::list_by_card(&state, auth.user_id, card_id).await?,
+    ))
 }

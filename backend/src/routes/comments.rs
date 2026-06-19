@@ -10,7 +10,10 @@ use crate::service;
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
-    Router::new().route("/comments/{id}", patch(update_comment).delete(delete_comment))
+    Router::new().route(
+        "/comments/{id}",
+        patch(update_comment).delete(delete_comment),
+    )
 }
 
 async fn update_comment(
@@ -19,7 +22,9 @@ async fn update_comment(
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateCommentRequest>,
 ) -> AppResult<Json<CommentResponse>> {
-    Ok(Json(service::card_comments::update(&state, auth.user_id, id, req).await?))
+    Ok(Json(
+        service::card_comments::update(&state, auth.user_id, id, req).await?,
+    ))
 }
 
 async fn delete_comment(

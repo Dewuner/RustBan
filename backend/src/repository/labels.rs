@@ -56,12 +56,7 @@ where
     .await
 }
 
-pub async fn update<'e, E>(
-    executor: E,
-    id: Uuid,
-    name: &str,
-    color: &str,
-) -> sqlx::Result<Label>
+pub async fn update<'e, E>(executor: E, id: Uuid, name: &str, color: &str) -> sqlx::Result<Label>
 where
     E: Executor<'e, Database = Postgres>,
 {

@@ -22,7 +22,9 @@ async fn create_list(
     Path(board_id): Path<Uuid>,
     Json(req): Json<CreateListRequest>,
 ) -> AppResult<Json<ListResponse>> {
-    Ok(Json(service::lists::create(&state, auth.user_id, board_id, req).await?))
+    Ok(Json(
+        service::lists::create(&state, auth.user_id, board_id, req).await?,
+    ))
 }
 
 async fn update_list(
@@ -31,7 +33,9 @@ async fn update_list(
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateListRequest>,
 ) -> AppResult<Json<ListResponse>> {
-    Ok(Json(service::lists::update(&state, auth.user_id, id, req).await?))
+    Ok(Json(
+        service::lists::update(&state, auth.user_id, id, req).await?,
+    ))
 }
 
 async fn delete_list(
@@ -49,5 +53,7 @@ async fn move_list(
     Path(id): Path<Uuid>,
     Json(req): Json<MoveRequest>,
 ) -> AppResult<Json<ListResponse>> {
-    Ok(Json(service::lists::move_list(&state, auth.user_id, id, req).await?))
+    Ok(Json(
+        service::lists::move_list(&state, auth.user_id, id, req).await?,
+    ))
 }

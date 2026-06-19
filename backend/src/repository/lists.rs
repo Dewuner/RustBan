@@ -95,11 +95,7 @@ where
 }
 
 /// 移动列到指定 position。
-pub async fn move_to<'e, E>(
-    executor: E,
-    id: Uuid,
-    position: f64,
-) -> sqlx::Result<List>
+pub async fn move_to<'e, E>(executor: E, id: Uuid, position: f64) -> sqlx::Result<List>
 where
     E: Executor<'e, Database = Postgres>,
 {

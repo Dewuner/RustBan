@@ -19,7 +19,9 @@ async fn update_label(
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateLabelRequest>,
 ) -> AppResult<Json<LabelResponse>> {
-    Ok(Json(service::labels::update(&state, auth.user_id, id, req).await?))
+    Ok(Json(
+        service::labels::update(&state, auth.user_id, id, req).await?,
+    ))
 }
 
 async fn delete_label(

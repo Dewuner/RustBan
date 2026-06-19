@@ -26,14 +26,18 @@ async fn create(
     auth: AuthUser,
     Json(req): Json<CreateOrganizationRequest>,
 ) -> AppResult<Json<OrganizationResponse>> {
-    Ok(Json(service::organizations::create(&state, auth.user_id, req).await?))
+    Ok(Json(
+        service::organizations::create(&state, auth.user_id, req).await?,
+    ))
 }
 
 async fn list(
     State(state): State<AppState>,
     auth: AuthUser,
 ) -> AppResult<Json<Vec<OrganizationResponse>>> {
-    Ok(Json(service::organizations::list_for_user(&state, auth.user_id).await?))
+    Ok(Json(
+        service::organizations::list_for_user(&state, auth.user_id).await?,
+    ))
 }
 
 async fn join_org(
@@ -41,7 +45,9 @@ async fn join_org(
     auth: AuthUser,
     Json(req): Json<JoinOrganizationRequest>,
 ) -> AppResult<Json<OrganizationResponse>> {
-    Ok(Json(service::organizations::join_by_slug(&state, auth.user_id, &req.slug).await?))
+    Ok(Json(
+        service::organizations::join_by_slug(&state, auth.user_id, &req.slug).await?,
+    ))
 }
 
 async fn list_members(
@@ -49,7 +55,9 @@ async fn list_members(
     _auth: AuthUser,
     Path(id): Path<Uuid>,
 ) -> AppResult<Json<Vec<MemberResponse>>> {
-    Ok(Json(service::organizations::list_members(&state, id).await?))
+    Ok(Json(
+        service::organizations::list_members(&state, id).await?,
+    ))
 }
 
 async fn create_board(
@@ -58,7 +66,9 @@ async fn create_board(
     Path(org_id): Path<Uuid>,
     Json(req): Json<CreateBoardRequest>,
 ) -> AppResult<Json<BoardResponse>> {
-    Ok(Json(service::boards::create(&state, auth.user_id, org_id, req).await?))
+    Ok(Json(
+        service::boards::create(&state, auth.user_id, org_id, req).await?,
+    ))
 }
 
 async fn list_boards(
@@ -66,7 +76,9 @@ async fn list_boards(
     auth: AuthUser,
     Path(org_id): Path<Uuid>,
 ) -> AppResult<Json<Vec<BoardResponse>>> {
-    Ok(Json(service::boards::list_by_organization(&state, auth.user_id, org_id).await?))
+    Ok(Json(
+        service::boards::list_by_organization(&state, auth.user_id, org_id).await?,
+    ))
 }
 
 async fn create_label(
@@ -75,7 +87,9 @@ async fn create_label(
     Path(org_id): Path<Uuid>,
     Json(req): Json<CreateLabelRequest>,
 ) -> AppResult<Json<LabelResponse>> {
-    Ok(Json(service::labels::create(&state, auth.user_id, org_id, req).await?))
+    Ok(Json(
+        service::labels::create(&state, auth.user_id, org_id, req).await?,
+    ))
 }
 
 async fn list_labels(
@@ -83,5 +97,7 @@ async fn list_labels(
     auth: AuthUser,
     Path(org_id): Path<Uuid>,
 ) -> AppResult<Json<Vec<LabelResponse>>> {
-    Ok(Json(service::labels::list(&state, auth.user_id, org_id).await?))
+    Ok(Json(
+        service::labels::list(&state, auth.user_id, org_id).await?,
+    ))
 }

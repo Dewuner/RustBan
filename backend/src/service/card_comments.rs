@@ -15,7 +15,8 @@ pub async fn create(
     card_id: Uuid,
     req: CreateCommentRequest,
 ) -> AppResult<CommentResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let card = cards::find_by_id(&state.pg, card_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -36,7 +37,13 @@ pub async fn create(
     let resp = CommentResponse::from(comment);
     outbox::insert(
         &mut *tx,
-        event(card.organization_id, "comment", resp.id, "comment.created", &resp),
+        event(
+            card.organization_id,
+            "comment",
+            resp.id,
+            "comment.created",
+            &resp,
+        ),
     )
     .await?;
     tx.commit().await?;
@@ -62,7 +69,8 @@ pub async fn update(
     comment_id: Uuid,
     req: UpdateCommentRequest,
 ) -> AppResult<CommentResponse> {
-    req.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
+    req.validate()
+        .map_err(|e| AppError::BadRequest(e.to_string()))?;
     let comment = card_comments::find_by_id(&state.pg, comment_id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -78,7 +86,13 @@ pub async fn update(
     let resp = CommentResponse::from(updated);
     outbox::insert(
         &mut *tx,
-        event(comment.organization_id, "comment", resp.id, "comment.updated", &resp),
+        event(
+            comment.organization_id,
+            "comment",
+            resp.id,
+            "comment.updated",
+            &resp,
+        ),
     )
     .await?;
     tx.commit().await?;

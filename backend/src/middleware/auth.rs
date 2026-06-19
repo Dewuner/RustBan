@@ -26,8 +26,8 @@ impl FromRequestParts<AppState> for AuthUser {
             .and_then(|v| v.strip_prefix("Bearer "))
             .ok_or(AppError::Unauthorized)?;
 
-        let claims = jwt::verify(token, &state.config.jwt_secret)
-            .map_err(|_| AppError::Unauthorized)?;
+        let claims =
+            jwt::verify(token, &state.config.jwt_secret).map_err(|_| AppError::Unauthorized)?;
         if claims.typ != jwt::TYPE_ACCESS {
             return Err(AppError::Unauthorized);
         }

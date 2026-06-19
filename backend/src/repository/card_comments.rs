@@ -42,10 +42,7 @@ where
     .await
 }
 
-pub async fn list_by_card<'e, E>(
-    executor: E,
-    card_id: Uuid,
-) -> sqlx::Result<Vec<CardComment>>
+pub async fn list_by_card<'e, E>(executor: E, card_id: Uuid) -> sqlx::Result<Vec<CardComment>>
 where
     E: Executor<'e, Database = Postgres>,
 {
