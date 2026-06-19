@@ -104,6 +104,7 @@ pub async fn delete(state: &AppState, user_id: Uuid, list_id: Uuid) -> AppResult
 }
 
 /// 在看板内移动列（相对定位 after_id）+ 事件。
+/// 事务内对看板取 advisory lock 串行化并发，杜绝 position 碰撞。
 pub async fn move_list(
     state: &AppState,
     user_id: Uuid,
@@ -115,24 +116,30 @@ pub async fn move_list(
         .ok_or(AppError::NotFound)?;
     require_member(&state.pg, list.organization_id, user_id).await?;
 
-    let mut board_lists = lists::list_by_board(&state.pg, list.board_id).await?;
+    let mut tx = state.pg.begin().await?;
+    let lock_key = format!("list:board:{}", list.board_id);
+    crate::repository::advisory_xact_lock(&mut *tx, &lock_key).await?;
+    let mut board_lists = lists::list_by_board(&mut *tx, list.board_id).await?;
     board_lists.retain(|l| l.id != list_id);
 
     let (prev, next) = position_bounds(&board_lists, req.after_id)?;
 
-    let mut tx = state.pg.begin().await?;
-    if needs_rebalance(prev, next) {
+    let moved = if needs_rebalance(prev, next) {
         let order = compute_order(&board_lists, list_id, req.after_id)?;
         let positions = rebalanced_positions(order.len());
+        let mut result = None;
         for (lid, pos) in order.iter().zip(positions.iter()) {
-            lists::set_position(&mut *tx, *lid, *pos).await?;
+            if *lid == list_id {
+                result = Some(lists::move_to(&mut *tx, *lid, *pos).await?);
+            } else {
+                lists::set_position(&mut *tx, *lid, *pos).await?;
+            }
         }
+        result.ok_or(AppError::NotFound)?
     } else {
-        lists::move_to(&mut *tx, list_id, midpoint(prev, next)).await?;
-    }
-    let moved = lists::find_by_id(&mut *tx, list_id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+        lists::move_to(&mut *tx, list_id, midpoint(prev, next)).await?
+    };
+
     let resp = list_into_response(moved);
     outbox::insert(
         &mut *tx,

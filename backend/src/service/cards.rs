@@ -115,6 +115,7 @@ pub async fn delete(state: &AppState, user_id: Uuid, card_id: Uuid) -> AppResult
 }
 
 /// 移动卡片（可跨列，相对定位 after_id；禁止跨看板）+ 事件。
+/// 事务内对目标列取 advisory lock 串行化并发，杜绝 position 碰撞。
 pub async fn move_card(
     state: &AppState,
     user_id: Uuid,
@@ -134,30 +135,33 @@ pub async fn move_card(
         return Err(AppError::BadRequest("不能跨看板移动卡片".into()));
     }
 
-    let mut target_cards = cards::list_by_list(&state.pg, target_list_id).await?;
+    let mut tx = state.pg.begin().await?;
+    // 串行化同列并发移动：后到事务读到前者 commit 后的最新快照
+    let lock_key = format!("card:list:{}", target_list_id);
+    crate::repository::advisory_xact_lock(&mut *tx, &lock_key).await?;
+    let mut target_cards = cards::list_by_list(&mut *tx, target_list_id).await?;
     target_cards.retain(|c| c.id != card_id);
 
     // 过滤掉 after_id == card_id（前端 onDragOver 已移卡片，onDragEnd 可能传自身）
     let after_id = req.after_id.filter(|id| *id != card_id);
     let (prev, next) = position_bounds(&target_cards, after_id)?;
 
-    let mut tx = state.pg.begin().await?;
-    if needs_rebalance(prev, next) {
-        let order = compute_order(&target_cards, card_id, req.after_id)?;
+    let moved = if needs_rebalance(prev, next) {
+        let order = compute_order(&target_cards, card_id, after_id)?;
         let positions = rebalanced_positions(order.len());
+        let mut result = None;
         for (cid, pos) in order.iter().zip(positions.iter()) {
             if *cid == card_id {
-                cards::move_to(&mut *tx, card_id, target_list_id, *pos).await?;
+                result = Some(cards::move_to(&mut *tx, card_id, target_list_id, *pos).await?);
             } else {
                 cards::set_position(&mut *tx, *cid, *pos).await?;
             }
         }
+        result.ok_or(AppError::NotFound)?
     } else {
-        cards::move_to(&mut *tx, card_id, target_list_id, midpoint(prev, next)).await?;
-    }
-    let moved = cards::find_by_id(&mut *tx, card_id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+        cards::move_to(&mut *tx, card_id, target_list_id, midpoint(prev, next)).await?
+    };
+
     let resp = CardResponse::from(moved);
     outbox::insert(
         &mut *tx,
