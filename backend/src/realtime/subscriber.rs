@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use futures_util::StreamExt;
 use uuid::Uuid;
 
@@ -28,7 +30,7 @@ pub async fn run_subscriber(redis_url: String, hub: RealtimeHub) -> anyhow::Resu
                 continue;
             }
         };
-        hub.broadcast(org_id, event);
+        hub.broadcast(org_id, Arc::new(event));
     }
     Ok(())
 }
