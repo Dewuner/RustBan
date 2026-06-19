@@ -54,14 +54,12 @@ async fn main() -> anyhow::Result<()> {
         });
     }
 
-    // 启动 Redis 订阅 → WebSocket 广播
+    // 启动 Redis 订阅 → WebSocket 广播（内部自动重连，永续运行）
     {
         let redis_url = config.redis_url.clone();
         let hub_clone = hub.clone();
         tokio::spawn(async move {
-            if let Err(e) = realtime::subscriber::run_subscriber(redis_url, hub_clone).await {
-                tracing::error!("realtime subscriber 退出: {e}");
-            }
+            realtime::subscriber::run_subscriber(redis_url, hub_clone).await;
         });
     }
 
