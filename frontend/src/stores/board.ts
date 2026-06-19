@@ -15,6 +15,7 @@ interface BoardState {
 
   // 本地操作（乐观更新 + API + WS 确认）
   createCard: (listId: string, title: string) => Promise<void>;
+  moveCardLocal: (cardId: string, targetListId: string, afterId: string | null) => void;
   moveCard: (cardId: string, targetListId: string, afterId: string | null) => Promise<void>;
   createList: (boardId: string, name: string) => Promise<void>;
 }
@@ -138,8 +139,8 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     });
   },
 
-  moveCard: async (cardId, targetListId, afterId) => {
-    // 乐观更新：立即在本地移动
+  // 纯本地移动：只改 store、不发请求。供拖拽过程（onDragOver）做视觉反馈。
+  moveCardLocal: (cardId, targetListId, afterId) =>
     set((state) => {
       const board = clone(state.current);
       if (!board) return {};
@@ -164,8 +165,11 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         }
       }
       return { current: board };
-    });
+    }),
 
+  moveCard: async (cardId, targetListId, afterId) => {
+    // 乐观更新：立即在本地移动（复用纯本地 action），再异步持久化
+    get().moveCardLocal(cardId, targetListId, afterId);
     try {
       await api.post(`/cards/${cardId}/move`, {
         list_id: targetListId,

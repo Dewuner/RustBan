@@ -21,6 +21,7 @@ import { Plus } from "lucide-react";
 
 export function BoardCanvas({ board }: { board: BoardDetail }) {
   const moveCard = useBoardStore((s) => s.moveCard);
+  const moveCardLocal = useBoardStore((s) => s.moveCardLocal);
   const createList = useBoardStore((s) => s.createList);
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [addingList, setAddingList] = useState(false);
@@ -64,8 +65,8 @@ export function BoardCanvas({ board }: { board: BoardDetail }) {
       ? overId
       : findListId(cur, overId);
     if (!activeListId || !overListId || activeListId === overListId) return;
-    // 跨列拖动：先移到目标列末尾，onDragEnd 再精确定位
-    moveCard(activeId, overListId, null);
+    // 跨列拖动：纯本地移动到目标列（拖拽过程视觉反馈，0 请求），onDragEnd 时才发唯一持久化请求
+    moveCardLocal(activeId, overListId, null);
   };
 
   const onDragEnd = (e: DragEndEvent) => {
