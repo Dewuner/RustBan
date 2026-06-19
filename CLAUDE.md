@@ -93,7 +93,7 @@ WebSocket 广播给该 org 所有在线连接
 - **Axum 0.8**：路径参数用 `{id}` 不是 `:id`
 - **SQLx 0.9**：必须用 inline SQL 字符串（`r#"..."#`），不能 `format!()` 拼接
 - **jsonwebtoken 10**：需要 `rust_crypto` feature
-- **pnpm 11**：需要 `.npmrc` 的 `verify-deps-before-run=false`
+- **pnpm 11.1.0**：build 审批配置在 `frontend/pnpm-workspace.yaml`（`onlyBuiltDependencies` + `allowBuilds: true`），不在 package.json。若 `pnpm dev` 报 `ERR_PNPM_IGNORED_BUILDS`，跑 `pnpm rebuild sharp unrs-resolver` 清除 ignored 状态（`.npmrc` 的 `verify-deps-before-run=false` 在 11.1.0 已不足以绕过 deps check）
 
 ## 环境变量
 
