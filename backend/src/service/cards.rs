@@ -135,7 +135,9 @@ pub async fn move_card(
     let mut target_cards = cards::list_by_list(&state.pg, target_list_id).await?;
     target_cards.retain(|c| c.id != card_id);
 
-    let (prev, next) = position_bounds(&target_cards, req.after_id)?;
+    // 过滤掉 after_id == card_id（前端 onDragOver 已移卡片，onDragEnd 可能传自身）
+    let after_id = req.after_id.filter(|id| *id != card_id);
+    let (prev, next) = position_bounds(&target_cards, after_id)?;
 
     let mut tx = state.pg.begin().await?;
     if needs_rebalance(prev, next) {

@@ -79,7 +79,8 @@ export function BoardCanvas({ board }: { board: BoardDetail }) {
     const overIsList = cur.lists.some((l) => l.id === overId);
     const overListId = overIsList ? overId : findListId(cur, overId);
     if (!overListId) return;
-    const afterId = overIsList ? null : overId;
+    // 如果 over 是正在拖拽的卡片自身（onDragOver 已移过去），视为放到目标列最前
+    const afterId = overIsList || overId === activeId ? null : overId;
     moveCard(activeId, overListId, afterId);
   };
 
