@@ -25,7 +25,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const resp = await authApi.register(email, password, name);
-      setAuth(resp.access_token, resp.user);
+      setAuth(resp.access_token, resp.refresh_token, resp.user);
       router.replace("/boards");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "注册失败");
