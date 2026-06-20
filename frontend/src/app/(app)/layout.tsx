@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth";
 import { useRealtimeSync } from "@/lib/ws";
 import { Sidebar } from "@/components/board/sidebar";
+import { TopBar } from "@/components/layout/topbar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -32,7 +33,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
-      <main className="flex-1 overflow-hidden flex flex-col">{children}</main>
+      <main className="flex-1 overflow-hidden flex flex-col">
+        <TopBar />
+        <div className="flex-1 overflow-hidden flex flex-col">{children}</div>
+      </main>
     </div>
   );
 }

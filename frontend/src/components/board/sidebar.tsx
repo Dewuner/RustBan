@@ -3,12 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
-import { useAuthStore } from "@/stores/auth";
 import type { Board, Organization } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Avatar } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
@@ -17,15 +15,13 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Plus, LayoutGrid, LogOut, LogIn, ChevronDown } from "lucide-react";
+import { Plus, LayoutGrid, LogIn, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
   const router = useRouter();
   const params = useParams();
   const currentBoardId = params?.id as string | undefined;
-  const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [boards, setBoards] = useState<Record<string, Board[]>>({});
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -44,7 +40,7 @@ export function Sidebar() {
   };
 
   useEffect(() => {
-    reload();
+    reload(); // eslint-disable-line react-hooks/set-state-in-effect
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -267,24 +263,6 @@ export function Sidebar() {
           </DialogContent>
         </Dialog>
 
-        <div className="flex items-center gap-2 rounded-md px-2 py-2">
-          <Avatar name={user?.name || "?"} className="h-8 w-8" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{user?.name}</p>
-            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              logout();
-              router.replace("/login");
-            }}
-            title="登出"
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
-        </div>
       </div>
     </aside>
   );
