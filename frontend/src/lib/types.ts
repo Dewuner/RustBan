@@ -17,6 +17,17 @@ export interface Organization {
   created_at: string;
 }
 
+/** 组织成员（含用户展示信息）。 */
+export interface Member {
+  id: ID;
+  user_id: ID;
+  role: string; // "owner" | "member"
+  name: string;
+  email: string;
+  avatar_url: string | null;
+  joined_at: string;
+}
+
 export interface Board {
   id: ID;
   organization_id: ID;

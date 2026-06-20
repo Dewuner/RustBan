@@ -102,15 +102,21 @@ pub struct MemberResponse {
     pub user_id: Uuid,
     pub role: String,
     pub joined_at: DateTime<Utc>,
+    pub name: String,
+    pub email: String,
+    pub avatar_url: Option<String>,
 }
 
-impl From<crate::domain::OrganizationMember> for MemberResponse {
-    fn from(m: crate::domain::OrganizationMember) -> Self {
+impl From<crate::repository::organization_members::MemberWithUser> for MemberResponse {
+    fn from(m: crate::repository::organization_members::MemberWithUser) -> Self {
         Self {
             id: m.id,
             user_id: m.user_id,
             role: m.role,
             joined_at: m.joined_at,
+            name: m.name,
+            email: m.email,
+            avatar_url: m.avatar_url,
         }
     }
 }

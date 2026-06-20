@@ -3,23 +3,27 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import type { Board, Organization } from "@/lib/types";
+import type { Board, Member, Organization } from "@/lib/types";
+import { OrgMemberAvatars } from "@/components/board/org-member-avatars";
 import { Card } from "@/components/ui/card";
 import { Plus } from "lucide-react";
 
 export default function BoardsPage() {
   const router = useRouter();
-  const [groups, setGroups] = useState<{ org: Organization; boards: Board[] }[]>([]);
+  const [groups, setGroups] = useState<{ org: Organization; boards: Board[]; members: Member[] }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
         const orgs = await api.get<Organization[]>("/organizations");
-        const data: { org: Organization; boards: Board[] }[] = [];
+        const data: { org: Organization; boards: Board[]; members: Member[] }[] = [];
         for (const o of orgs) {
-          const bs = await api.get<Board[]>(`/organizations/${o.id}/boards`);
-          data.push({ org: o, boards: bs });
+          const [bs, ms] = await Promise.all([
+            api.get<Board[]>(`/organizations/${o.id}/boards`),
+            api.get<Member[]>(`/organizations/${o.id}/members`).catch(() => [] as Member[]),
+          ]);
+          data.push({ org: o, boards: bs, members: ms });
         }
         setGroups(data);
         // 若有看板，直接进入第一个
@@ -43,9 +47,12 @@ export default function BoardsPage() {
         </Card>
       ) : (
         <div className="space-y-8">
-          {groups.map(({ org, boards }) => (
+          {groups.map(({ org, boards, members }) => (
             <div key={org.id}>
-              <h2 className="text-sm font-semibold text-muted-foreground mb-3">{org.name}</h2>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-muted-foreground">{org.name}</h2>
+                <OrgMemberAvatars members={members} />
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {boards.map((b) => (
                   <button key={b.id} onClick={() => router.push(`/boards/${b.id}`)}>

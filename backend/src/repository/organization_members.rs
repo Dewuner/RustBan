@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use sqlx::{Executor, Postgres};
 use uuid::Uuid;
 
@@ -48,18 +49,33 @@ where
     .await
 }
 
-pub async fn list_by_org<'e, E>(
+/// 成员 + 用户信息的联表行（供 list_members 返回 name/email/avatar）。
+#[derive(Debug, sqlx::FromRow)]
+pub struct MemberWithUser {
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub role: String,
+    pub joined_at: DateTime<Utc>,
+    pub name: String,
+    pub email: String,
+    pub avatar_url: Option<String>,
+}
+
+/// 列出某组织的全部成员（JOIN users，含 name/email/avatar_url）。
+pub async fn list_with_user_by_org<'e, E>(
     executor: E,
     organization_id: Uuid,
-) -> sqlx::Result<Vec<OrganizationMember>>
+) -> sqlx::Result<Vec<MemberWithUser>>
 where
     E: Executor<'e, Database = Postgres>,
 {
-    sqlx::query_as::<_, OrganizationMember>(
-        r#"SELECT id, organization_id, user_id, role, joined_at
-           FROM organization_members
-           WHERE organization_id = $1
-           ORDER BY joined_at"#,
+    sqlx::query_as::<_, MemberWithUser>(
+        r#"SELECT m.id, m.user_id, m.role, m.joined_at,
+                  u.name, u.email, u.avatar_url
+           FROM organization_members m
+           JOIN users u ON u.id = m.user_id
+           WHERE m.organization_id = $1
+           ORDER BY m.joined_at"#,
     )
     .bind(organization_id)
     .fetch_all(executor)

@@ -52,11 +52,11 @@ async fn join_org(
 
 async fn list_members(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     Path(id): Path<Uuid>,
 ) -> AppResult<Json<Vec<MemberResponse>>> {
     Ok(Json(
-        service::organizations::list_members(&state, id).await?,
+        service::organizations::list_members(&state, id, auth.user_id).await?,
     ))
 }
 

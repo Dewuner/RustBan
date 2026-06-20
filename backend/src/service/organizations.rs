@@ -5,7 +5,7 @@ use crate::domain::Role;
 use crate::dto::{CreateOrganizationRequest, MemberResponse, OrganizationResponse};
 use crate::error::{AppError, AppResult};
 use crate::repository::organization_members::{
-    CreateMember, create as create_member, find_by_org_and_user, list_by_org,
+    CreateMember, create as create_member, find_by_org_and_user, list_with_user_by_org,
 };
 use crate::repository::organizations::{
     CreateOrganization, create as create_org, find_by_slug, list_for_user as list_orgs_for_user,
@@ -13,7 +13,7 @@ use crate::repository::organizations::{
 use crate::repository::outbox;
 use crate::state::AppState;
 
-use super::event;
+use super::{event, require_member};
 
 /// 创建组织，并在同一事务内把创建者写入 owner 成员 + organization.created 事件。
 pub async fn create(
@@ -128,7 +128,9 @@ pub async fn join_by_slug(
 pub async fn list_members(
     state: &AppState,
     organization_id: Uuid,
+    user_id: Uuid,
 ) -> AppResult<Vec<MemberResponse>> {
-    let members = list_by_org(&state.pg, organization_id).await?;
+    require_member(&state.pg, organization_id, user_id).await?;
+    let members = list_with_user_by_org(&state.pg, organization_id).await?;
     Ok(members.into_iter().map(MemberResponse::from).collect())
 }
