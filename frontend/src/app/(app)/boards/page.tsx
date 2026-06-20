@@ -26,15 +26,11 @@ export default function BoardsPage() {
           data.push({ org: o, boards: bs, members: ms });
         }
         setGroups(data);
-        // 若有看板，直接进入第一个
-        if (data.length && data[0].boards.length) {
-          router.replace(`/boards/${data[0].boards[0].id}`);
-        }
       } finally {
         setLoading(false);
       }
     })();
-  }, [router]);
+  }, []);
 
   if (loading) return <div className="p-8 text-muted-foreground">加载中…</div>;
 
